@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Clock3,
   Heart,
+  LayoutDashboard,
   MapPin,
   Search,
   ShoppingBag,
@@ -19,6 +20,7 @@ import {
 import LanguageSwitcher from "@/components/common/language-switcher";
 import { useLanguage } from "@/components/providers/language-provider";
 import { useTelegramUser } from "@/hooks/use-telegram-user";
+import { useUserRole } from "@/hooks/use-user-role";
 
 const categories = [
   { id: 1, nameUz: "Burger", nameRu: "Бургеры" },
@@ -83,7 +85,8 @@ const featuredDishes = [
 
 export default function HomePage() {
   const { t, language } = useLanguage();
-  const user = useTelegramUser();
+  const { user } = useTelegramUser();
+  const { role } = useUserRole(user?.id);
 
   const quickActions = [
     {
@@ -107,13 +110,21 @@ export default function HomePage() {
       href: "/cart",
       icon: ShoppingBag,
     },
-    {
-      id: 4,
-      title: t.home.quickProfile,
-      subtitle: t.home.quickProfileSub,
-      href: "/profile",
-      icon: UserRound,
-    },
+    role === "admin"
+      ? {
+          id: 4,
+          title: "Admin",
+          subtitle: "Boshqaruv paneli",
+          href: "/admin",
+          icon: LayoutDashboard,
+        }
+      : {
+          id: 4,
+          title: t.home.quickProfile,
+          subtitle: t.home.quickProfileSub,
+          href: "/profile",
+          icon: UserRound,
+        },
   ];
 
   return (
@@ -124,9 +135,11 @@ export default function HomePage() {
             <p className="text-[11px] uppercase tracking-[0.24em] text-zinc-500">
               {t.home.premiumRestaurant}
             </p>
+
             <h1 className="mt-1 text-2xl font-semibold tracking-tight text-white">
               Bozorcha
             </h1>
+
             <p className="mt-1 text-xs text-zinc-400">
               {language === "uz"
                 ? `Salom, ${user?.first_name ?? "mehmon"}`
@@ -196,7 +209,7 @@ export default function HomePage() {
           <SectionHeader
             title={t.common.quickActions}
             actionLabel={t.common.viewAll}
-            href="/menu"
+            href={role === "admin" ? "/admin" : "/menu"}
           />
 
           <div className="mt-3 grid grid-cols-2 gap-3">
@@ -320,12 +333,15 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-4 flex items-center gap-3">
-                    <button className="inline-flex flex-1 items-center justify-center rounded-2xl bg-white px-4 py-3 text-sm font-medium text-black transition hover:opacity-90">
+                    <Link
+                      href="/menu"
+                      className="inline-flex flex-1 items-center justify-center rounded-2xl bg-white px-4 py-3 text-sm font-medium text-black transition hover:opacity-90"
+                    >
                       {t.common.addToCart}
-                    </button>
+                    </Link>
 
                     <Link
-                      href={`/product/${dish.id}`}
+                      href="/menu"
                       className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.03] text-zinc-200 transition hover:bg-white/[0.07]"
                     >
                       <ChevronRight className="h-5 w-5" />

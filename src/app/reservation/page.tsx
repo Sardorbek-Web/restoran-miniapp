@@ -2,13 +2,21 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, CalendarDays, Clock3, MessageSquare, Users } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Clock3,
+  MessageSquare,
+  Users,
+} from "lucide-react";
 import LanguageSwitcher from "@/components/common/language-switcher";
 import { useTelegramUser } from "@/hooks/use-telegram-user";
 import { createReservation } from "@/lib/api/create-reservation";
+import { useLanguage } from "@/components/providers/language-provider";
 
 export default function ReservationPage() {
-  const user = useTelegramUser();
+  const { user, loading } = useTelegramUser();
+  const { language } = useLanguage();
 
   const [reservationDate, setReservationDate] = useState("");
   const [reservationTime, setReservationTime] = useState("19:00");
@@ -19,12 +27,16 @@ export default function ReservationPage() {
 
   const handleSubmit = async () => {
     if (!user?.id) {
-      alert("User topilmadi");
+      alert(language === "uz" ? "User topilmadi" : "Пользователь не найден");
       return;
     }
 
     if (!reservationDate || !reservationTime) {
-      alert("Sana va vaqtni kiriting");
+      alert(
+        language === "uz"
+          ? "Sana va vaqtni kiriting"
+          : "Укажите дату и время",
+      );
       return;
     }
 
@@ -45,13 +57,30 @@ export default function ReservationPage() {
       setReservationTime("19:00");
       setGuests(2);
       setNote("");
-    } catch (error) {
-      console.error(error);
-      alert("Bron yaratilmadi");
+    } catch (error: any) {
+      console.error("RESERVATION PAGE ERROR:", error);
+      alert(error?.message || "Bron yaratilmadi");
     } finally {
       setSubmitting(false);
     }
   };
+
+  if (loading) {
+    return (
+      <main className="min-h-screen bg-[#09090B] text-white">
+        <div className="mx-auto max-w-md px-4 pb-24 pt-4">
+          <div className="mb-5 h-11 w-full animate-pulse rounded-2xl bg-white/[0.04]" />
+          <div className="space-y-4 rounded-[24px] border border-white/10 bg-[#121216] p-4">
+            <div className="h-20 animate-pulse rounded-2xl bg-white/[0.04]" />
+            <div className="h-20 animate-pulse rounded-2xl bg-white/[0.04]" />
+            <div className="h-24 animate-pulse rounded-2xl bg-white/[0.04]" />
+            <div className="h-28 animate-pulse rounded-2xl bg-white/[0.04]" />
+            <div className="h-14 animate-pulse rounded-2xl bg-white/[0.04]" />
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#09090B] text-white">
@@ -64,14 +93,20 @@ export default function ReservationPage() {
             <ArrowLeft className="h-4 w-4" />
           </Link>
 
-          <h1 className="text-lg font-semibold">Reservation</h1>
+          <h1 className="text-lg font-semibold">
+            {language === "uz" ? "Bron qilish" : "Бронирование"}
+          </h1>
 
           <LanguageSwitcher />
         </header>
 
         {successId && (
           <div className="mb-4 rounded-2xl border border-emerald-400/20 bg-emerald-500/10 p-4 text-emerald-300">
-            <p className="text-sm font-medium">Bron muvaffaqiyatli yaratildi</p>
+            <p className="text-sm font-medium">
+              {language === "uz"
+                ? "Bron muvaffaqiyatli yaratildi"
+                : "Бронь успешно создана"}
+            </p>
             <p className="mt-1 text-xs opacity-80">ID: {successId}</p>
           </div>
         )}
@@ -80,7 +115,7 @@ export default function ReservationPage() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <div className="mb-2 flex items-center gap-2 text-sm text-zinc-400">
               <CalendarDays className="h-4 w-4" />
-              Sana
+              {language === "uz" ? "Sana" : "Дата"}
             </div>
             <input
               type="date"
@@ -93,7 +128,7 @@ export default function ReservationPage() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <div className="mb-2 flex items-center gap-2 text-sm text-zinc-400">
               <Clock3 className="h-4 w-4" />
-              Vaqt
+              {language === "uz" ? "Vaqt" : "Время"}
             </div>
             <input
               type="time"
@@ -106,7 +141,7 @@ export default function ReservationPage() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <div className="mb-3 flex items-center gap-2 text-sm text-zinc-400">
               <Users className="h-4 w-4" />
-              Odamlar soni
+              {language === "uz" ? "Odamlar soni" : "Количество гостей"}
             </div>
 
             <div className="flex items-center justify-between">
@@ -131,13 +166,17 @@ export default function ReservationPage() {
           <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
             <div className="mb-2 flex items-center gap-2 text-sm text-zinc-400">
               <MessageSquare className="h-4 w-4" />
-              Izoh
+              {language === "uz" ? "Izoh" : "Комментарий"}
             </div>
             <textarea
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
-              placeholder="Masalan: oyna yonida stol"
+              placeholder={
+                language === "uz"
+                  ? "Masalan: oyna yonida stol"
+                  : "Например: стол у окна"
+              }
               className="w-full resize-none bg-transparent text-white outline-none placeholder:text-zinc-500"
             />
           </div>
@@ -147,7 +186,13 @@ export default function ReservationPage() {
             disabled={submitting}
             className="w-full rounded-2xl bg-violet-500 py-4 text-sm font-medium disabled:opacity-60"
           >
-            {submitting ? "Yuborilmoqda..." : "Bron qilish"}
+            {submitting
+              ? language === "uz"
+                ? "Yuborilmoqda..."
+                : "Отправка..."
+              : language === "uz"
+              ? "Bron qilish"
+              : "Забронировать"}
           </button>
         </section>
       </div>

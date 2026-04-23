@@ -6,9 +6,7 @@ export function getTelegramUser(): TelegramMiniAppUser | null {
   const telegram = window.Telegram?.WebApp;
   const user = telegram?.initDataUnsafe?.user;
 
-  if (!user) {
-    return null;
-  }
+  if (!user) return null;
 
   return {
     id: user.id,
